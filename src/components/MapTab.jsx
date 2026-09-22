@@ -120,7 +120,7 @@ const MapTab = ({ appicGeoData, recommendations, showRecommendations }) => {
             className="z-0"
           >
             <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_3szo_1_a9c20ba2ba529ef7c4e15fd2"
             />
 
             {markersData.map((site, idx) => {
