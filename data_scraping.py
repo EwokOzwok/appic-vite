@@ -4,8 +4,8 @@ from bs4 import BeautifulSoup
 from tqdm import tqdm
 import time
 
-INPUT_CSV = "appic.csv"
-OUTPUT_CSV = "appic_with_web_data.csv"
+INPUT_CSV = "appic_clean_2026.csv"
+OUTPUT_CSV = "appic_2026_with_web_data.csv"
 URL_COLUMN = "URL"
 
 HEADERS = {

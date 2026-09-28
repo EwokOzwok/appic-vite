@@ -24,6 +24,7 @@ const WelcomeTab = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [noCitizenshipReq, setNoCitizenshipReq] = useState(false);
 
   // Initialize Google Tag Manager
   useEffect(() => {
@@ -78,29 +79,31 @@ const WelcomeTab = ({
   }, [appicData]);
 
   useEffect(() => {
+    if (appicData.length > 0) {
+      console.log('All column keys:', Object.keys(appicData[0]));
+      console.log('Citizenship raw value:', JSON.stringify(appicData[0].USCitizenshipReq));
+    }
+  }, [appicData]);
+
+  useEffect(() => {
     if (!programType || !degreeType) {
       setFilteredSites([]);
       return;
     }
 
-    let filtered = appicData.filter(site => {
+    const filtered = appicData.filter(site => {
       const matchesProgram = site[programType] === 1;
       const matchesDegree = site[degreeType] === 1;
-      
-      if (!siteType) {
-        return matchesProgram && matchesDegree;
-      }
-      
-      const siteCol = siteTypeMapping[siteType];
-      const matchesSiteType = site[siteCol] === 1;
-      
-      return matchesProgram && matchesDegree && matchesSiteType;
+      const matchesSiteType = !siteType || site[siteTypeMapping[siteType]] === 1;
+      const matchesCitizenship = !noCitizenshipReq || Number(site.USCitizenshipReq) === 0;
+
+      return matchesProgram && matchesDegree && matchesSiteType && matchesCitizenship;
     });
 
     console.log('Filtered sites:', filtered.length);
     setFilteredSites(filtered);
     setSelectedSites([]);
-  }, [programType, degreeType, siteType, appicData]);
+  }, [programType, degreeType, siteType, noCitizenshipReq, appicData]);
 
   const handleSiteToggle = (siteName) => {
     setSelectedSites(prev => {
@@ -136,7 +139,8 @@ const WelcomeTab = ({
         program_type: programType,
         degree_type: degreeType,
         site_type: siteTypeValue,
-        user_rec_status: includeUserRecs ? 1 : 0
+        user_rec_status: includeUserRecs ? 1 : 0,
+        no_citizenship_req: noCitizenshipReq
       });
 
       setRecommendations(response.data);
@@ -367,7 +371,7 @@ const WelcomeTab = ({
               </select>
             </div>
 
-            {/* Site Selection - Better UI */}
+                        {/* Site Selection - Better UI */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-300 mb-2">
                 Select Sites (Choose at least 2) *
@@ -443,6 +447,21 @@ const WelcomeTab = ({
                 {selectedSites.length} site(s) selected. Click sites to select/deselect.
               </p>
             </div>
+            
+            {/* Citizenship Filter */}
+            <div className="md:col-span-2">
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={noCitizenshipReq}
+                  onChange={(e) => setNoCitizenshipReq(e.target.checked)}
+                  className="w-5 h-5 rounded bg-dark-elevated border-gray-700 text-blue-400 focus:ring-2 focus:ring-blue-400/20"
+                />
+                <span className="text-gray-300">
+                  Only show sites that do NOT require U.S. citizenship
+                </span>
+              </label>
+            </div>
 
             {/* User Recommendations Toggle */}
             <div className="md:col-span-2">
@@ -456,6 +475,7 @@ const WelcomeTab = ({
                 <span className="text-gray-300">Include User Recommendations</span>
               </label>
             </div>
+            
           </div>
 
           {error && (
@@ -499,6 +519,7 @@ const WelcomeTab = ({
                   setFilteredSites([]);
                   setIncludeUserRecs(false);
                   setSearchTerm('');
+                  setNoCitizenshipReq(false);
                   setError('');
                 }}
                 className="flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl transition-all font-semibold"

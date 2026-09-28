@@ -15,6 +15,7 @@ CORS(app)
 # Load and prepare the data when the app starts
 df = pd.read_csv('/app/api/appic_clean_2026.csv')
 df['web_data'].fillna('', inplace=True)
+df['USCitizenshipReq'] = pd.to_numeric(df['USCitizenshipReq'], errors='coerce').fillna(1).astype(int)
 
 def recommend_sites(favorite_appic_numbers, top_n=10, data=None):
     """
@@ -55,6 +56,8 @@ def recommend_sites(favorite_appic_numbers, top_n=10, data=None):
     
     return recommendations[output_columns].head(top_n)
 
+
+
 def recommend_appic_numbers(csv_file_path, input_appic_numbers):
     # Load the CSV file
     df = pd.read_csv(csv_file_path)
@@ -88,7 +91,18 @@ def recommend_appic_numbers(csv_file_path, input_appic_numbers):
     return filtered_recommendations
   
   
-  
+def apply_filters(frame, program, degree, site_type, no_citizenship_req):
+    """Apply program, degree, site type, and citizenship filters to a dataframe."""
+    mask = (frame[program] == 1) & (frame[degree] == 1)
+
+    if site_type and site_type != "AllSites" and site_type in frame.columns:
+        mask &= (frame[site_type] == 1)
+
+    if no_citizenship_req:
+        mask &= (frame['USCitizenshipReq'] == 0)
+
+    return frame[mask]
+
 # Example usage:
 
 @app.route('/recommend', methods=['POST'])
@@ -109,6 +123,7 @@ def get_recommendations():
         degree = data['degree_type']
         site_type = data['site_type']
         user_rec_status = data['user_rec_status']
+        no_citizenship_req = bool(data.get('no_citizenship_req', False))
         print(appic_numbers)
         print(program)
         print(degree)
@@ -132,24 +147,13 @@ def get_recommendations():
                 'received_numbers': appic_numbers
             }), 400
 
-        # MODIFIED FILTERING LOGIC - Apply degree and program filters first
-        # Start with base filtering for degree and program compatibility
-        if(site_type):
-          filtered_df = df[(df[program] == 1) & (df[degree] == 1) & (df[site_type] == 1)].reset_index(drop=True)
-        else:
-          filtered_df = df[(df[program] == 1) & (df[degree] == 1)].reset_index(drop=True)
+        # Apply program, degree, site type, and citizenship filters
+        filtered_df = apply_filters(
+            df, program, degree, site_type, no_citizenship_req
+        ).reset_index(drop=True)  # reset_index is required: recommend_sites relies on row positions
 
-        # Apply site type filter only if it's specified and not "AllSites"
-        if site_type and site_type != "AllSites":
-            # Ensure the site_type column exists in the dataframe
-            if site_type in df.columns:
-                filtered_df = filtered_df[filtered_df[site_type] == 1]
-                print(f"Applied site type filter: {site_type}")
-                print(f"Sites after site type filtering: {len(filtered_df)}")
-            else:
-                print(f"Warning: Site type column '{site_type}' not found in dataframe")
-        
         print(f"Total sites after all filtering: {len(filtered_df)}")
+        
         
         # Check if we have any sites left after filtering
         if len(filtered_df) == 0:
@@ -178,11 +182,10 @@ def get_recommendations():
                     break
         
             # Filter and apply the same program/degree/site_type criteria
-            user_recs_df = df[df['APPIC Number'].isin(top_5_user_recs)]
-            user_recs_df = user_recs_df[(user_recs_df[program] == 1) & (user_recs_df[degree] == 1)]
-        
-            if site_type and site_type != "AllSites" and site_type in df.columns:
-                user_recs_df = user_recs_df[user_recs_df[site_type] == 1]
+            user_recs_df = apply_filters(
+                df[df['APPIC Number'].isin(top_5_user_recs)],
+                program, degree, site_type, no_citizenship_req
+            ).copy()
         
             user_recs_df['similarity_score'] = "User Suggested"
             user_recs_selected = user_recs_df[['APPIC Number', 'similarity_score', 'Site / Department',
