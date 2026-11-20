@@ -13,7 +13,7 @@
 docker rmi appic-vite:v1
 docker rmi eeozmat/appic-vite:v1
 
-docker build -t appic-vite:v1 .
+docker build --no-cache -t appic-vite:v1 .
 docker tag appic-vite:v1 eeozmat/appic-vite:v1
 docker push eeozmat/appic-vite:v1
 
