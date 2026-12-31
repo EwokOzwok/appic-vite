@@ -576,6 +576,69 @@ const WelcomeTab = ({
           </div>
         </div>
       )}
+
+      {/* FAQ — visible content matching the FAQPage structured data in index.html.
+          Keep the two in sync if you edit either. */}
+      <section className="glass rounded-2xl p-8 shadow-2xl" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-6">
+          Frequently Asked Questions
+        </h2>
+        <div className="space-y-3">
+          <details className="group">
+            <summary className="cursor-pointer font-semibold text-gray-200 hover:text-white transition-all">
+              What is the APPIC Site Recommender?
+            </summary>
+            <p className="text-gray-400 mt-2 pl-4">
+              The APPIC Site Recommender is a free tool that helps doctoral psychology internship
+              applicants find and compare APPIC-accredited internship sites. Enter your program
+              preferences (Clinical, Counseling, School, Consortium, etc.), degree type (PhD, PsyD,
+              EdD), and preferred site type, and it ranks matching sites for you — with an
+              interactive map to explore them by location.
+            </p>
+          </details>
+          <details className="group">
+            <summary className="cursor-pointer font-semibold text-gray-200 hover:text-white transition-all">
+              How does the recommender work?
+            </summary>
+            <p className="text-gray-400 mt-2 pl-4">
+              The tool scores every APPIC-accredited site against the preferences you select —
+              program type, degree type, and site type — and returns a ranked list of the best
+              matches. You can then view the matches on a map, review each site&apos;s details, and
+              explore where the programs are located.
+            </p>
+          </details>
+          <details className="group">
+            <summary className="cursor-pointer font-semibold text-gray-200 hover:text-white transition-all">
+              Is the APPIC Site Recommender free to use?
+            </summary>
+            <p className="text-gray-400 mt-2 pl-4">
+              Yes. The APPIC Site Recommender is completely free for applicants to use. It draws on
+              the directory of APPIC-accredited internship sites, including data on program type,
+              degree, and location.
+            </p>
+          </details>
+          <details className="group">
+            <summary className="cursor-pointer font-semibold text-gray-200 hover:text-white transition-all">
+              Where can I read reviews of APPIC internship sites?
+            </summary>
+            <p className="text-gray-400 mt-2 pl-4">
+              Anonymous, crowdsourced reviews of APPIC internship sites — ratings and comments from
+              people who have actually trained there — are available at{' '}
+              <a href="/tea/" className="text-blue-400 hover:text-blue-300 underline">
+                APPIC Tea
+              </a>.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      {/* Cross-link footer to APPIC Tea (internal linking for SEO) */}
+      <footer className="text-center text-gray-500 text-sm py-4">
+        Want to know what a site is actually like?{' '}
+        <a href="/tea/" className="text-blue-400 hover:text-blue-300 underline">
+          Read anonymous internship site reviews on APPIC Tea →
+        </a>
+      </footer>
     </div>
   );
 };
